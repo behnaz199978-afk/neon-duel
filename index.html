@@ -1,0 +1,698 @@
+Create a complete 3D first-person shooter game called "Neon Duel" using HTML, CSS, and JavaScript (with Three.js via CDN). Everything should work by opening a single index.html file in the browser.
+
+GAME CONCEPT:
+- A 3D arena shooter where the player fights a CPU rival
+- Neon / cyberpunk visual style with dark background and glowing pink/purple/cyan accents
+- 1v1 duel: player vs CPU, 2-minute rounds, 100 HP each
+- Infinite ammo sidearm, player can move/turn and fire
+
+REQUIREMENTS:
+1. Start screen with title "NEON DUEL", subtitle "OWN THE ARENA", and an "ENTER THE ARENA" button.
+2. HUD showing:
+   - Player HP bar (left)
+   - Rival/CPU HP bar (right)
+   - Round counter (e.g. "ROUND 01 / 01")
+   - Timer / remaining time
+   - Ammo indicator ("SIDEARM - INFINITE AMMO")
+   - Control hints: arrow keys to MOVE / TURN, SPACE to FIRE
+3. 3D arena built with Three.js:
+   - Dark grid floor with neon lines
+   - Some simple obstacles/blocks
+   - Neon lighting and fog for atmosphere
+   - A visible weapon model (simple gun shape) in first-person view
+4. Player controls:
+   - Arrow keys: move forward/backward and turn left/right
+   - Space: fire a projectile / raycast shot
+5. CPU opponent:
+   - Moves around the arena
+   - Shoots at the player periodically
+   - Has 100 HP and can be damaged
+6. Combat:
+   - Player shots that hit the CPU reduce its HP
+   - CPU shots that hit the player reduce player HP
+   - When either HP reaches 0, the round ends
+7. End screen:
+   - Shows "VICTORY" or "DEFEAT"
+   - Shows final score / stats
+   - Button to play again
+8. Visual style:
+   - Neon glow, pink/purple/cyan color palette
+   - Clean modern UI with monospace / tech fonts
+   - Smooth animations and transitions
+
+TECHNICAL:
+- Use Three.js from a CDN (e.g. https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js)
+- All code in a single index.html file (HTML + CSS + JS)
+- No external assets required; generate everything with code
+- Make it runnable by simply opening index.html in Chrome
+- Keep the code clean and well-commented
+
+I'll build Neon Duel as a single self-contained index.html, starting with a quick pass on the visual direction.
+
+I've built Neon Duel as a single index.html: download it and open it in Chrome, with an internet connection so Three.js can load. I haven't play-tested it; I assumed that when time runs out, higher HP wins (equal HP is a draw), and that your shots hit instantly while the rival fires visible bolts you can dodge.
+
+Change the game environment to a cyberpunk city at night, and make the characters look like humanoid figures instead of abstract shapes. Keep all gameplay mechanics (controls, HP, CPU opponent, shooting, start/end screens, HUD) exactly the same.
+
+Visual changes:
+- Replace the arena floor with a dark city street / rooftop with wet asphalt reflections
+- Add neon-lit skyscrapers and buildings around the arena
+- Add a dark night sky with a subtle purple/blue gradient and distant city lights
+- Add fog and atmospheric lighting for a rainy cyberpunk night
+- Add glowing signs or billboards on the buildings
+- Make the player character (first-person arm/weapon) look more human-like: a visible arm and hand holding the gun, with a neon-accented sleeve
+- Make the CPU rival a humanoid figure: a stylized person with a head, torso, arms, and legs, with neon accents on their outfit
+- Keep the neon pink/purple/cyan color palette
+
+Return the complete updated index.html file.
+
+I'll restyle the city and both characters, leaving the collision boxes, hitboxes and game rules as they are.
+
+Your updated index.html turns the arena into a rainy neon street with towers, billboards and mirrored reflections, and gives you a sleeved gun arm and a humanoid rival with a walking animation. Controls, collision, hitboxes, damage, HUD and screens work as before; the code passes a syntax check, but I haven't viewed it running in a browser.
+
+The preview shows a console error: Uncaught ReferenceError: blocked is not defined. Please fix this bug and return the complete updated index.html file.
+
+The city update accidentally deleted the blocked collision function, so I'll restore it and run the game logic to catch any other missing references.
+
+Fixed: my city update had accidentally removed the blocked function, which handles collisions, and I've restored it unchanged in index.html. The script now passes a smoke test with stand-ins for the browser and Three.js, which catches errors like this one but doesn't check the visuals, so reload the preview and tell me if anything looks off.
+
+کد دوباره بفرست
+
+ارسال دوباره کد در حال آماده‌سازی است.
+
+حتماً، فایل کامل بازی را دوباره می‌فرستم.
+
+Presented file
+
+این index.html آخرین نسخه است، با خطای blocked is not defined برطرف‌شده. آن را دانلود کنید و در Chrome باز کنید (برای بارگذاری Three.js به اینترنت نیاز است).
+
+Please paste the complete index.html code directly in your next message as a plain code block. Do not use a file attachment. I will copy it manually.
+
+Deciding how to present the finished file.
+
+I'll pull up the final version of the file so what you copy matches it exactly.
+
+Here is the complete index.html. Copy everything inside the block into a new file, save it as index.html, and open it in Chrome with an internet connection.
+
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Duel</title>
+<style>
+  :root { --bg:#07030f; --pink:#ff2bd6; --purple:#8a3bff; --cyan:#22e8ff; --text:#eee6ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { overflow:hidden; background:var(--bg); color:var(--text);
+         font-family:"Share Tech Mono","Cascadia Code",Consolas,Menlo,monospace; }
+  canvas { display:block; }
+  .hidden { display:none !important; }
+
+  /* HUD */
+  #hud { position:fixed; inset:0; pointer-events:none; }
+  .top { position:absolute; top:18px; left:22px; right:22px; display:flex; justify-content:space-between; gap:16px; }
+  .fighter { width:32%; }
+  .fighter.right { text-align:right; }
+  .bar { height:14px; margin-top:6px; border:1px solid currentColor; box-shadow:0 0 10px currentColor; transform:skewX(-20deg); }
+  .fill { height:100%; width:100%; background:currentColor; transition:width .25s; }
+  .right .fill { margin-left:auto; }
+  #clock { text-align:center; }
+  #time { font-size:40px; text-shadow:0 0 14px var(--purple); }
+  .bottom { position:absolute; bottom:16px; left:22px; right:22px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:14px; }
+  #cross { position:absolute; left:50%; top:50%; width:18px; height:18px; transform:translate(-50%,-50%);
+           border:2px solid var(--cyan); border-radius:50%; box-shadow:0 0 8px var(--cyan); transition:transform .1s, border-color .1s; }
+  #cross.hit { border-color:var(--pink); transform:translate(-50%,-50%) scale(1.8); }
+  #hurt { position:absolute; inset:0; box-shadow:inset 0 0 140px 40px var(--pink); opacity:0; transition:opacity .4s; }
+
+  /* Start and end screens */
+  .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+            gap:22px; text-align:center; padding:20px; background:rgba(7,3,15,.68); animation:fade .5s; }
+  @keyframes fade { from { opacity:0; } }
+  h1 { font-size:clamp(48px,11vw,128px); letter-spacing:.06em; font-style:italic; color:#fff;
+       text-shadow:0 0 8px var(--pink), 0 0 30px var(--pink), 6px 6px 0 var(--purple); }
+  .sub { color:var(--cyan); letter-spacing:.5em; text-shadow:0 0 10px var(--cyan); }
+  button { font:inherit; font-size:18px; color:#fff; background:transparent; border:2px solid var(--cyan);
+           padding:14px 32px; cursor:pointer; box-shadow:0 0 16px var(--cyan); transition:.2s; }
+  button:hover, button:focus-visible { background:var(--cyan); color:var(--bg); }
+  #stats { line-height:1.9; }
+</style>
+</head>
+<body>
+
+<div id="hud" class="hidden">
+  <div id="hurt"></div>
+  <div class="top">
+    <div class="fighter" style="color:var(--cyan)">PLAYER <span id="php">100</span>
+      <div class="bar"><div class="fill" id="pbar"></div></div></div>
+    <div id="clock"><div>ROUND 01 / 01</div><div id="time">02:00</div></div>
+    <div class="fighter right" style="color:var(--pink)">RIVAL <span id="ehp">100</span>
+      <div class="bar"><div class="fill" id="ebar"></div></div></div>
+  </div>
+  <div id="cross"></div>
+  <div class="bottom">
+    <span>↑ ↓ MOVE &nbsp; ← → TURN &nbsp; SPACE FIRE</span>
+    <span>SIDEARM - INFINITE AMMO</span>
+  </div>
+</div>
+
+<div id="start" class="screen">
+  <h1>NEON DUEL</h1>
+  <div class="sub">OWN THE ARENA</div>
+  <button id="enter">ENTER THE ARENA</button>
+  <div>↑ ↓ move &nbsp; ← → turn &nbsp; SPACE fire</div>
+</div>
+
+<div id="end" class="screen hidden">
+  <h1 id="result"></h1>
+  <div id="stats"></div>
+  <button id="again">PLAY AGAIN</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+if (!window.THREE) {
+  $("start").textContent = "Three.js could not load. Check your internet connection and reload.";
+  throw new Error("Three.js missing");
+}
+
+/* ---------- Tuning ---------- */
+const HALF = 22, RADIUS = 0.6, ROUND = 120;
+const PINK = 0xff2bd6, PURPLE = 0x8a3bff, CYAN = 0x22e8ff;
+
+/* ---------- Scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.autoClear = false;                 // the weapon is drawn as a second pass
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07030f);
+scene.fog = new THREE.Fog(0x170a2e, 12, 85);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 300);
+camera.rotation.order = "YXZ";
+
+scene.add(new THREE.AmbientLight(0x6655aa, 0.6));
+[[PINK,-15,-15],[CYAN,15,15],[PURPLE,0,0]].forEach(([c,x,z]) => {
+  const light = new THREE.PointLight(c, 1.4, 35);
+  light.position.set(x, 7, z);
+  scene.add(light);
+});
+
+/* A dark box with glowing edges, used for walls, cover, rival and gun */
+function neonBox(w, h, d, edge, body = 0x140a26) {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: body }));
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+                                  new THREE.LineBasicMaterial({ color: edge })));
+  return mesh;
+}
+
+/* ---------- Arena ---------- */
+/* Paint a canvas and use it as a texture */
+function paint(w, h, draw) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  return new THREE.CanvasTexture(c);
+}
+
+/* Wet asphalt: slightly see-through, so the mirrored city below reads as a reflection */
+const asphalt = paint(1024, 1024, (g, w) => {
+  g.fillStyle = "rgba(16,12,28,.9)"; g.fillRect(0, 0, w, w);
+  g.globalCompositeOperation = "destination-out";
+  for (let i = 0; i < 90; i++) {            // puddles
+    g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath();
+    g.ellipse(Math.random()*w, Math.random()*w, 10+Math.random()*50, 6+Math.random()*24, Math.random()*3, 0, 7);
+    g.fill();
+  }
+  g.globalCompositeOperation = "source-over";
+  for (let i = 0; i < 9000; i++) {          // grit
+    g.fillStyle = "rgba(150,140,190,.18)"; g.fillRect(Math.random()*w, Math.random()*w, 2, 2);
+  }
+  g.fillStyle = "rgba(34,232,255,.55)";     // lane dashes
+  for (let y = 0; y < w; y += 70) { g.fillRect(w*.42, y, 5, 36); g.fillRect(w*.58, y, 5, 36); }
+});
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90),
+  new THREE.MeshPhongMaterial({ map: asphalt, transparent: true, shininess: 90, specular: 0x554488 }));
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+const solids = [], boxes = [];              // meshes for raycasts, AABBs for collision
+function block(x, z, w, d, h, color) {
+  const m = neonBox(w, h, d, color);
+  m.position.set(x, h/2, z);
+  scene.add(m);
+  solids.push(m);
+  boxes.push({ x, z, hw: w/2, hd: d/2, h });
+}
+// Outer walls
+block(0, -HALF-.5, HALF*2+2, 1, 3, CYAN);  block(0, HALF+.5, HALF*2+2, 1, 3, CYAN);
+block(-HALF-.5, 0, 1, HALF*2, 3, PINK);    block(HALF+.5, 0, 1, HALF*2, 3, PINK);
+// Cover (mirrored so neither side has an advantage)
+block(0, 0, 4, 4, 3.5, PURPLE);
+[[10,8,3,3,2.5,PINK], [8,-10,6,1.5,2.5,CYAN], [15,0,1.5,6,3,PURPLE]].forEach(([x,z,w,d,h,c]) => {
+  block(x, z, w, d, h, c);
+  block(-x, -z, w, d, h, c);
+});
+
+/* ---------- City ---------- */
+const city = new THREE.Group();             // scenery only: no collision
+scene.add(city);
+const css = c => "#" + c.toString(16).padStart(6, "0");
+
+function sign(parent, text, color, w, h, x, y, z, ry = 0) {
+  const map = paint(512, Math.round(512*h/w), (g, cw, ch) => {
+    g.fillStyle = "#0d0620"; g.fillRect(0, 0, cw, ch);
+    g.strokeStyle = g.fillStyle = css(color);
+    g.lineWidth = 12; g.strokeRect(10, 10, cw-20, ch-20);
+    g.shadowColor = css(color); g.shadowBlur = 24;
+    g.font = `bold ${Math.min(ch*.6, cw/text.length*1.4)}px monospace`;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(text, cw/2, ch/2, cw-50);
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map }));
+  m.position.set(x, y, z); m.rotation.y = ry;
+  parent.add(m);
+}
+
+const windows = [CYAN, PINK, PURPLE, 0xffd9a0].map(c => paint(128, 256, (g, w, h) => {
+  g.fillStyle = "#0c0719"; g.fillRect(0, 0, w, h);
+  g.fillStyle = css(c);
+  for (let y = 8; y < h; y += 14)
+    for (let x = 8; x < w; x += 20)
+      if (Math.random() < .3) { g.globalAlpha = .3 + Math.random()*.7; g.fillRect(x, y, 11, 6); }
+}));
+
+const names = ["RAMEN 24H", "NEON DUEL", "SYNTH", "HOTEL NOVA", "CYBERWARE", "KARAOKE", "ネオン", "ARCADE"];
+for (let side = 0; side < 4; side++) {
+  const row = new THREE.Group();
+  row.rotation.y = side * Math.PI/2;
+  city.add(row);
+  for (let i = 0; i < 7; i++) {
+    const h = 11 + Math.random()*22, x = (i-3)*8.5, z = -HALF - 8 - Math.random()*4;
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(7.5, h, 6),
+      new THREE.MeshBasicMaterial({ map: windows[(i+side) % 4] }));
+    tower.position.set(x, h/2, z);
+    row.add(tower);
+    const color = [PINK, CYAN, PURPLE][(i+side) % 3];
+    const roof = neonBox(7.6, .15, 6.1, color, color);
+    roof.position.set(x, h, z);
+    row.add(roof);
+    if (i % 2) sign(row, names[(i+side*3) % 8], color, 6, 2.2, x, 5 + (i%3)*1.5, z+3.05);
+  }
+}
+// Billboards on the central block, neon strips on the other cover
+[0, 1, 2, 3].forEach(i => {
+  const a = i * Math.PI/2;
+  sign(city, i % 2 ? "OWN THE ARENA" : "NEON DUEL", i % 2 ? CYAN : PINK,
+       3.6, 1.3, Math.sin(a)*2.03, 2.4, Math.cos(a)*2.03, a);
+});
+boxes.slice(5).forEach(b => {
+  const color = b.x > 0 ? CYAN : PINK;
+  const strip = neonBox(b.hw*2+.04, .1, b.hd*2+.04, color, color);
+  strip.position.set(b.x, b.h*.7, b.z);
+  city.add(strip);
+});
+
+// Reflections: an upside-down copy of the scenery and cover
+const mirror = city.clone();
+solids.forEach(m => mirror.add(m.clone()));
+mirror.scale.y = -1;
+scene.add(mirror);
+
+// Night sky gradient and distant city lights
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(160, 32, 16), new THREE.MeshBasicMaterial({
+  side: THREE.BackSide, fog: false,
+  map: paint(8, 256, g => {
+    const sky = g.createLinearGradient(0, 0, 0, 256);
+    [[0,"#03020c"], [.3,"#150c3d"], [.46,"#5a1f7a"], [.52,"#1b0a33"]].forEach(c => sky.addColorStop(...c));
+    g.fillStyle = sky; g.fillRect(0, 0, 8, 256);
+  })
+})));
+const far = [];
+for (let i = 0; i < 1200; i++) {
+  const a = Math.random()*Math.PI*2;
+  far.push(new THREE.Vector3(Math.cos(a)*110, Math.random()**2 * 30, Math.sin(a)*110));
+}
+scene.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(far),
+  new THREE.PointsMaterial({ color: 0xbb88ff, size: .7, fog: false })));
+
+// Rain
+const drops = [];
+for (let i = 0; i < 1100; i++) {
+  const v = new THREE.Vector3(Math.random()*48-24, Math.random()*18, Math.random()*48-24);
+  drops.push(v, v.clone().setY(v.y + .45));
+}
+const rain = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(drops),
+  new THREE.LineBasicMaterial({ color: 0x8fa8ff, transparent: true, opacity: .35 }));
+scene.add(rain);
+function updateRain(dt) {
+  const p = rain.geometry.attributes.position;
+  for (let i = 0; i < p.count; i += 2) {
+    let y = p.getY(i) - 18*dt;
+    if (y < 0) y += 18;
+    p.setY(i, y); p.setY(i+1, y + .45);
+  }
+  p.needsUpdate = true;
+}
+
+/* Is a circle of radius r at (x,z) overlapping any box? */
+const blocked = (x, z, r) => boxes.some(b => Math.abs(x-b.x) < b.hw+r && Math.abs(z-b.z) < b.hd+r);
+
+/* Move with wall sliding: each axis is tested separately */
+function slide(pos, dx, dz) {
+  let moved = false;
+  if (!blocked(pos.x+dx, pos.z, RADIUS)) { pos.x += dx; moved = Math.abs(dx) > 0.001; }
+  if (!blocked(pos.x, pos.z+dz, RADIUS)) { pos.z += dz; moved = moved || Math.abs(dz) > 0.001; }
+  return moved;
+}
+
+/* ---------- Rival ---------- */
+const mat = c => new THREE.MeshLambertMaterial({ color: c });
+const glow = c => new THREE.MeshBasicMaterial({ color: c });
+const coat = mat(0x382460), pants = mat(0x221a3c), skin = mat(0xc98d6b);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* A tapered cylinder running from point a to point b */
+function limb(parent, a, b, r1, r2, material) {
+  const d = b.clone().sub(a);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, d.length(), 12), material);
+  m.position.copy(a).addScaledVector(d, .5);
+  m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+  parent.add(m);
+  return m;
+}
+function ball(parent, p, r, material) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), material);
+  m.position.copy(p); parent.add(m);
+  return m;
+}
+
+const rival = new THREE.Group();
+// Invisible hitboxes, same size and position as before
+function hitbox(w, h, d, x, y, z) {
+  const m = neonBox(w, h, d, PINK);
+  m.children[0].visible = m.material.visible = false;
+  m.position.set(x, y, z); rival.add(m);
+  return m;
+}
+const torso = hitbox(.9, 1.1, .5, 0, 1.15, 0), head = hitbox(.5, .45, .5, 0, 2, 0);
+const legL = hitbox(.3, .6, .3, -.25, .3, 0), legR = hitbox(.3, .6, .3, .25, .3, 0);
+const arm = hitbox(.18, .18, .9, .6, 1.4, .35);
+
+// Visible body: jacket, hips, neck, head, hair and visor
+limb(rival, V(0,.95,0), V(0,1.68,0), .22, .36, coat).scale.z = .65;
+ball(rival, V(0,.93,0), .23, pants);
+limb(rival, V(0,1.65,0), V(0,1.85,0), .09, .09, skin);
+ball(rival, V(0,1.98,0), .2, skin);
+ball(rival, V(0,2.05,-.04), .21, glow(PURPLE));
+limb(rival, V(-.14,2,.18), V(.14,2,.18), .045, .045, glow(CYAN));
+limb(rival, V(0,1.02,.17), V(0,1.62,.24), .022, .022, glow(PINK));      // zip
+limb(rival, V(-.24,.98,.1), V(.24,.98,.1), .035, .035, glow(CYAN));     // belt
+// Arms: left hangs, right aims a pistol
+[[V(-.37,1.62,0), V(-.52,1.25,0), V(-.52,.92,.12)],
+ [V(.37,1.62,0), V(.54,1.36,.08), V(.6,1.4,.55)]].forEach(([s, e, h]) => {
+  ball(rival, s, .12, coat); ball(rival, e, .085, coat); ball(rival, h, .075, skin);
+  limb(rival, s, e, .11, .085, coat); limb(rival, e, h, .085, .065, coat);
+  limb(rival, e.clone().lerp(h,.65), e.clone().lerp(h,.8), .09, .09, glow(PINK));
+});
+const pistol = neonBox(.1, .13, .34, CYAN); pistol.position.set(.6, 1.45, .68); rival.add(pistol);
+// Legs pivot at the hips so they can swing when walking
+const legs = [-1, 1].map(n => {
+  const leg = new THREE.Group(); leg.position.set(n*.15, .95, 0);
+  limb(leg, V(0,0,0), V(n*.06,-.45,.03), .14, .1, pants);
+  limb(leg, V(n*.06,-.45,.03), V(n*.09,-.87,0), .1, .075, pants);
+  limb(leg, V(n*.075,-.6,.02), V(n*.08,-.68,.02), .11, .11, glow(PINK));
+  const boot = neonBox(.19, .14, .34, CYAN); boot.position.set(n*.09, -.88, .07);
+  leg.add(boot); rival.add(leg);
+  return leg;
+});
+scene.add(rival);
+
+const last = new THREE.Vector3();
+let stride = 0;
+function animateLegs() {
+  const d = Math.min(last.distanceTo(rival.position), .3);
+  last.copy(rival.position);
+  stride += d * 3.5;
+  legs.forEach((leg, i) => leg.rotation.x = d > .001 ? Math.sin(stride + i*Math.PI) * .5 : 0);
+}
+
+/* ---------- First-person weapon ---------- */
+const gunScene = new THREE.Scene();
+const gunCam = new THREE.PerspectiveCamera(60, 1, 0.05, 10);
+gunScene.add(new THREE.AmbientLight(0xffffff, 1));
+const gun = new THREE.Group();
+const slideTop = neonBox(0.14, 0.14, 0.6, CYAN, 0x241545);
+const grip = neonBox(0.12, 0.3, 0.14, PINK, 0x241545); grip.position.set(0, -0.19, 0.18); grip.rotation.x = 0.25;
+const coil = neonBox(0.16, 0.03, 0.34, PINK, PINK); coil.position.set(0, 0.01, -0.08);
+const flash = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: CYAN }));
+flash.position.z = -0.38;
+gun.add(slideTop, grip, coil, flash);
+gunScene.add(gun);
+const key = new THREE.DirectionalLight(PINK, .5); key.position.set(-1, 1, 1); gunScene.add(key);
+
+// Hand wrapped around the grip, then wrist and sleeved forearm
+ball(gun, V(.02,-.2,.2), .09, skin).scale.set(.9, 1.2, 1);
+for (let i = 0; i < 3; i++)
+  limb(gun, V(.08,-.14-i*.065,.17), V(-.08,-.15-i*.065,.11), .03, .026, skin);
+limb(gun, V(.07,-.13,.24), V(-.07,-.07,.08), .034, .027, skin);   // thumb
+limb(gun, V(.02,-.22,.22), V(.08,-.3,.36), .07, .075, skin);
+limb(gun, V(.07,-.29,.34), V(.3,-.56,.85), .1, .17, coat);
+[[0, CYAN], [.3, PINK]].forEach(([t, c]) =>
+  limb(gun, V(.07,-.29,.34).lerp(V(.3,-.56,.85), t), V(.07,-.29,.34).lerp(V(.3,-.56,.85), t+.07),
+       .112+t*.07, .112+t*.07, glow(c)));
+
+/* ---------- Sound (synthesised) ---------- */
+let audio;
+function beep(freq, dur, vol = 0.05) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(freq, t);
+  o.frequency.exponentialRampToValueAtTime(freq/4, t+dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t+dur);
+}
+
+/* ---------- State ---------- */
+let state = "menu", game, ai;
+const player = new THREE.Vector3(), keys = {};
+let yaw = 0, bolts = [], tracers = [];
+
+function reset() {
+  bolts.concat(tracers).forEach(o => scene.remove(o.mesh));
+  bolts = []; tracers = [];
+  player.set(0, 1.6, 17); yaw = 0;
+  rival.position.set(0, 0, -17);
+  game = { hp: 100, ehp: 100, time: ROUND, cool: 0, shots: 0, hits: 0, recoil: 0, bob: 0 };
+  ai = { cool: 1.5, think: 0, strafe: 1, detour: 0, angle: 0 };
+  updateHUD();
+}
+
+function start() {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {}
+  reset();
+  document.activeElement.blur();            // so SPACE fires instead of clicking a button
+  $("start").classList.add("hidden");
+  $("end").classList.add("hidden");
+  $("hud").classList.remove("hidden");
+  state = "play";
+}
+$("enter").onclick = $("again").onclick = start;
+
+addEventListener("keydown", e => {
+  if (state === "play" && (e.code === "Space" || e.code.startsWith("Arrow"))) e.preventDefault();
+  keys[e.code] = true;
+});
+addEventListener("keyup", e => keys[e.code] = false);
+addEventListener("blur", () => Object.keys(keys).forEach(k => keys[k] = false));
+
+/* ---------- Combat ---------- */
+const ray = new THREE.Raycaster();
+
+function updateHUD() {
+  $("php").textContent = game.hp;  $("pbar").style.width = game.hp + "%";
+  $("ehp").textContent = game.ehp; $("ebar").style.width = game.ehp + "%";
+  const s = Math.ceil(game.time);
+  $("time").textContent = `0${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+}
+
+function shoot() {
+  game.cool = 0.3; game.recoil = 1; game.shots++;
+  beep(900, 0.12);
+  const dir = camera.getWorldDirection(new THREE.Vector3());
+  ray.set(camera.position, dir);
+  rival.updateMatrixWorld(true);
+  const wall = ray.intersectObjects(solids)[0];
+  const foe = ray.intersectObjects([torso, head, legL, legR, arm])[0];
+  const hit = foe && (!wall || foe.distance < wall.distance);
+  const end = hit ? foe.point : wall ? wall.point : camera.position.clone().addScaledVector(dir, 50);
+
+  // Short-lived tracer from just below the crosshair
+  const from = camera.localToWorld(new THREE.Vector3(0.2, -0.2, -0.8));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([from, end]),
+                              new THREE.LineBasicMaterial({ color: CYAN }));
+  scene.add(line);
+  tracers.push({ mesh: line, life: 0.08 });
+
+  if (hit) {
+    game.hits++;
+    game.ehp = Math.max(0, game.ehp - 8);
+    beep(300, 0.15, 0.08);
+    $("cross").classList.add("hit");
+    setTimeout(() => $("cross").classList.remove("hit"), 100);
+  }
+}
+
+function rivalFire() {
+  const from = new THREE.Vector3(rival.position.x, 1.45, rival.position.z);
+  const dir = player.clone().sub(from).normalize();
+  dir.x += (Math.random()-.5) * 0.09;       // aim error
+  dir.z += (Math.random()-.5) * 0.09;
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: PINK }));
+  mesh.position.copy(from);
+  scene.add(mesh);
+  bolts.push({ mesh, vel: dir.normalize().multiplyScalar(19), life: 4 });
+  beep(420, 0.2, 0.03);
+}
+
+/* Enemy bolts travel in small steps so they cannot skip through cover or the player */
+function updateBolts(dt) {
+  bolts = bolts.filter(b => {
+    const p = b.mesh.position;
+    b.life -= dt;
+    for (let i = 0; i < 4; i++) {
+      p.addScaledVector(b.vel, dt/4);
+      if (boxes.some(x => p.y < x.h && Math.abs(p.x-x.x) < x.hw && Math.abs(p.z-x.z) < x.hd)) b.life = 0;
+      else if (b.life > 0 && Math.hypot(p.x-player.x, p.z-player.z) < RADIUS && p.y < 2.1) {
+        b.life = 0;
+        game.hp = Math.max(0, game.hp - 9);
+        beep(140, 0.3, 0.1);
+        $("hurt").style.opacity = 0.8;
+        setTimeout(() => $("hurt").style.opacity = 0, 120);
+      }
+      if (b.life <= 0) break;
+    }
+    if (b.life <= 0) scene.remove(b.mesh);
+    return b.life > 0;
+  });
+}
+
+function updateRival(dt) {
+  const pos = rival.position;
+  const dx = player.x - pos.x, dz = player.z - pos.z, dist = Math.hypot(dx, dz) || 1;
+  const from = new THREE.Vector3(pos.x, 1.45, pos.z);
+  ray.set(from, player.clone().sub(from).normalize());
+  const wall = ray.intersectObjects(solids)[0];
+  const sees = !wall || wall.distance > from.distanceTo(player);
+
+  ai.think -= dt; ai.detour -= dt; ai.cool -= dt;
+  if (ai.think <= 0) { ai.strafe = Math.random() < 0.5 ? -1 : 1; ai.think = 0.8 + Math.random(); }
+
+  // Approach when far or hidden; circle-strafe when the player is visible
+  const fx = dx/dist, fz = dz/dist;
+  const push = !sees || dist > 14 ? 1 : dist < 7 ? -1 : 0;
+  const side = sees ? ai.strafe : 0;
+  let mx = fx*push - fz*side, mz = fz*push + fx*side;
+  if (ai.detour > 0) { mx = Math.cos(ai.angle); mz = Math.sin(ai.angle); }
+  const len = Math.hypot(mx, mz) || 1, step = 4.2 * dt;
+  if (!slide(pos, mx/len*step, mz/len*step) && ai.detour <= 0) {
+    ai.detour = 0.7; ai.angle = Math.random() * Math.PI * 2;
+  }
+  rival.rotation.y = Math.atan2(dx, dz);
+
+  if (!sees) ai.cool = Math.max(ai.cool, 0.4);   // short reaction delay after regaining sight
+  else if (ai.cool <= 0) { rivalFire(); ai.cool = 0.7 + Math.random() * 0.7; }
+}
+
+function finish() {
+  state = "over";
+  const g = game;
+  const result = g.hp === g.ehp ? "DRAW" : g.hp > g.ehp ? "VICTORY" : "DEFEAT";
+  const dealt = 100 - g.ehp;
+  const score = dealt*10 + (result === "VICTORY" ? 1000 + g.hp*10 : 0);
+  $("result").textContent = result;
+  $("stats").innerHTML =
+    `SCORE ${score}<br>YOUR HP ${g.hp} &nbsp; RIVAL HP ${g.ehp}<br>` +
+    `ACCURACY ${g.shots ? Math.round(g.hits/g.shots*100) : 0}% (${g.hits} of ${g.shots})<br>` +
+    `DUEL TIME ${Math.round(ROUND - g.time)}s`;
+  $("hud").classList.add("hidden");
+  $("end").classList.remove("hidden");
+}
+
+/* ---------- Main loop ---------- */
+function update(dt) {
+  if (keys.ArrowLeft) yaw += 2.4 * dt;
+  if (keys.ArrowRight) yaw -= 2.4 * dt;
+  const move = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
+  if (move) {
+    slide(player, -Math.sin(yaw)*move*7*dt, -Math.cos(yaw)*move*7*dt);
+    game.bob += dt * 10;
+  }
+  camera.position.copy(player);
+  camera.rotation.y = yaw;
+  camera.updateMatrixWorld();
+
+  game.cool -= dt;
+  if (keys.Space && game.cool <= 0) shoot();
+  updateRival(dt);
+  updateBolts(dt);
+
+  tracers = tracers.filter(t => {
+    t.life -= dt;
+    if (t.life <= 0) scene.remove(t.mesh);
+    return t.life > 0;
+  });
+  game.time = Math.max(0, game.time - dt);
+  updateHUD();
+  if (game.hp <= 0 || game.ehp <= 0 || game.time <= 0) finish();
+}
+
+const clock = new THREE.Clock();
+function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (state === "play") update(dt);
+  else if (state === "menu") {              // slow orbit behind the title
+    const t = performance.now() * 0.0001;
+    camera.position.set(Math.sin(t)*19, 8, Math.cos(t)*19);
+    camera.lookAt(0, 0, 0);
+  }
+  updateRain(dt);
+  animateLegs();
+  game.recoil = Math.max(0, game.recoil - dt*7);
+  gun.position.set(0.28, -0.25 + Math.sin(game.bob)*0.012, -0.75 + game.recoil*0.1);
+  gun.rotation.x = game.recoil * 0.2;
+  flash.visible = game.recoil > 0.6;
+
+  renderer.clear();
+  renderer.render(scene, camera);
+  if (state === "play") {
+    renderer.clearDepth();
+    renderer.render(gunScene, gunCam);
+  }
+}
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = gunCam.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  gunCam.updateProjectionMatrix();
+}
+addEventListener("resize", resize);
+resize();
+reset();
+loop();
+</script>
+</body>
+</html>
+
+
+
+Index
+ · HTML
